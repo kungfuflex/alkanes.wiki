@@ -1,5 +1,3 @@
-# Introduction
-
 ALKANES is a metaprotocol providing an asset class derived from runes, which function as composable smart contracts akin to other incarnations of decentralized finance. Alkanes is implemented as a protorunes-compatible subprotocol with protocol messages small enough to fit in OP_RETURN, yet still expressive enough to cover the use cases of blockchain. The metaprotocol is not intended to map to an EVM layer, but rather benefit from the data structures of Bitcoin itself.
 
 Alkanes uses the wasmi crate from paritytech, a WASM interpreter with a wasmtime API that can itself be built to WASM. The wasmi crate is exported with bindings suitable to be used from AssemblyScript and the protorunes core modules.
