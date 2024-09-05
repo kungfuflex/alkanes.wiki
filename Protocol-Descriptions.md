@@ -37,7 +37,7 @@ The leb128 values are parsed to a Protostone[] structure, i.e. the array of Prot
 [ ...[ protocolTag, varIntsToParse, ...[ u128[] for Protostone ] ] ]
 ```
 
-For the canonical alkanes indexer, the protocol tag is simply 0x01 (alkanes). Protocol 0x02 describes alkanes testnet, used as a playground for experimental features.
+For the canonical alkanes indexer, the protocol tag is simply 0x01 (alkanes).
 
 A Protostone is constructed in the same way as a Runestone, and fields in a Protostone are defined below:
 
@@ -66,6 +66,8 @@ An alkanes transaction uses the cellpack as it's concept of a transaction payloa
 2) A RuneId of [0, 0] indicating deployment of an alkane. The alkane can afterwards be referenced by its AlkaneId [ 1, alkane_sequence_number ]
 3) A RuneId of [2, number_to_claim ] indicating deployment of an alkane at a specific number, which can afterwards be referenced by its AlkaneId [ 3, number_to_claim ]
 
-The first inscription envelope used with the inputs of the transaction has its content body stored at the AlkaneId
+The first inscription envelope used with the inputs of the transaction has its content body stored, which can later be referenced by an AlkaneId in the manner described above.
 
-u128 values in the cellpack following the header are sent as inputs to the respective protocol message. In the case that an alkane is being executed with some input of edicts or preceding Protostones which target it, the WASM bytecode
+u128 values in the cellpack following the u128[2] header are sent as inputs to the respective protocol message. In the case that an alkane is being executed with some input of edicts or preceding Protostones which target it, the WASM bytecode stored at that AlkaneId is loaded, an execution context constructed for it, and its `__execute(): i32` export invoked by the host.
+
+The complete set of functions provided to the alkane runtime environment are described in the next sections.
