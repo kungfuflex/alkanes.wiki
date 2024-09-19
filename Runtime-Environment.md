@@ -6,6 +6,18 @@ The execution environment for an alkane has the following set of host functions,
 
 Entrypoint function invoked either by a cellpack or by an internal call. Returns 0 on success and non-zero on failure. A failure should result in all assets supplied as inputs to be returned to the calling protomessage. If the execution frame is at the top-level cellpack context, failure results in input assets being transferred to the refund_pointer of the enclosing Protostone.
 
+The return value of __execute() should always be a pointer in memory to an AssemblyScript-compatible ArrayBuffer type, where ptr - 4 represents the length, and ptr[0...length] represents data.
+
+The ArrayBuffer should be decoded as a list of u128 values of the following arrangement:
+
+The first u128 value present should be the number of assets should be transferred to the calling context from the balance sheet of the alkane, and in which quantities.
+
+Triples of u128 values are then parsed representing the AlkaneId structure as the first u128[2] then the u128 quantity which should be credited to the calling context.
+
+The calling context will be the `pointer` output associated with the Protostone, if it is a top level execution frame, or it will be the balance sheet of the alkane that is calling this alkane. This is always the AlkaneId in the context object labeled `caller`.
+
+u128 values that follow the list of alkanes to be sent to the caller are accepted to be return data and can be interpreted programmatically by the caller.
+
 ## Imports
 
 ### __request_context(): i32
@@ -37,10 +49,38 @@ The first four bytes of `ptr` should refer to a bytesize in little-endian. The e
 
 Loads a bytearray at the key referenced by `ptr`, accepting the first 4 bytes starting at `ptr` as a little-endian u32, and parsing that amount of bytes after as the complete key to query for an associated value. The value is written to the region of memory pointed to by `result`.
 
-### __commit(ptr: i32): void
+### __call(cellpack: i32, value: i32, fuel: u64): i32
 
-### __call(cellpack: i32, fuel: u64): i32
+Executes an internal call to another alkane and transfers the balance sheet encoded at `value` in triples of AlkaneId uint128[2] + amount uint128, with cellpack as a u128[] bytearray at `cellpack`, using a maximum amount of fuel given by `fuel`. If `fuel` is exceeded the action has no side-effects and returns failure (failure is represented by an empty bytearray). Any exception raised within the internal call returns a failure response. On success, the return value has the same layout as the return value of the __execute call, defined above.
 
-### __delegatecall(cellpack: i32, fuel: u64): i32
+### __delegatecall(cellpack: i32, value: i32 fuel: u64): i32
+
+Follows the same semantics as __call but retains the same context as the current execution frame. i.e. if an alkane is called with __delegatecall it will load the code of the target and execute it as if it were its own code.
+
+The `value` balance sheet passed in has no actual effect on balances, but may be used for other purposes.
 
 ### __staticcall(cellpack: i32, fuel: u64): i32
+
+Follows the same semantics as __call but does not effect any changes on state. The balance sheet returned with __staticcall may be thought of as a hypothetical result of a given internal call, were it called with __call. Unlike EVM, __staticcall does not create a context that enforces a revert on state changes; it is only true that side effects within a __staticcall context do not persist once that context returns to its caller.
+
+### __request_block(block: i32): i32
+
+Returns the size in bytes of the binary encoding of the block within which the current context is being executed.
+
+### __load_block(block: i32): void
+
+Writes the bytes of the binary encoding of the current block to the pointer supplied in `block`
+
+### __request_transaction(tx: i32): i32
+
+Returns the size in bytes of the binary encoding of the transaction within which the current context is being executed.
+
+### __load_transaction(tx: i32): void
+
+Writes the bytes of the binary encoding of the current transaction to the pointer supplied in `tx`.
+
+It is possible to use the transaction payload enclosing the execution context to parse out the inscription envelope, for example.
+
+### __sequence(): i32
+
+Writes the big-endian encoding of the u128 representing the next available sequence number. If a new alkane were created in a subsequent step, it would have this sequence number as part of its AlkaneId
