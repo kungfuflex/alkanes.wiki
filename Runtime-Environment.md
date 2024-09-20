@@ -16,6 +16,8 @@ Triples of u128 values are then parsed representing the AlkaneId structure as th
 
 The calling context will be the `pointer` output associated with the Protostone, if it is a top level execution frame, or it will be the balance sheet of the alkane that is calling this alkane. This is always the AlkaneId in the context object labeled `caller`.
 
+The next values serialized are a u32 of the quantity of key-value pairs to update in the storage of the alkane, followed by the key-value pairs themselves, with each pair prefixed by a u32 of the length in bytes of that key or value.
+
 u128 values that follow the list of alkanes to be sent to the caller are accepted to be return data and can be interpreted programmatically by the caller.
 
 ## Imports
