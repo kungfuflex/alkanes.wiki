@@ -51,17 +51,17 @@ The first four bytes of `ptr` should refer to a bytesize in little-endian. The e
 
 Loads a bytearray at the key referenced by `ptr`, accepting the first 4 bytes starting at `ptr` as a little-endian u32, and parsing that amount of bytes after as the complete key to query for an associated value. The value is written to the region of memory pointed to by `result`.
 
-### __call(checkpoint: i32, cellpack: i32, value: i32, fuel: u64): i32
+### __call(cellpack: i32, value: i32, checkpoint: i32, fuel: u64): i32
 
 Executes an internal call to another alkane and transfers the balance sheet encoded at `value` in triples of AlkaneId uint128[2] + amount uint128, with cellpack as a u128[] bytearray at `cellpack`, using a maximum amount of fuel given by `fuel`. The `checkpoint` parameter should point to a region of memory that encodes a complete set of updates to the caller's storage context. If `fuel` is exceeded the action has no side-effects and returns failure (failure is represented by an empty bytearray). Any exception raised within the internal call returns a failure response. On success, the response has the same layout as the return value of the __execute call, defined above. The return value of __call will return the bytesize of the response which can be read with `__returndatacopy(ptr: i32)`.
 
-### __delegatecall(checkpoint: i32, cellpack: i32, value: i32 fuel: u64): i32
+### __delegatecall(cellpack: i32, value: i32, checkpoint: i32, fuel: u64): i32
 
 Follows the same semantics as __call but retains the same context as the current execution frame. i.e. if an alkane is called with __delegatecall it will load the code of the target and execute it as if it were its own code.
 
 The `value` balance sheet passed in has no actual effect on balances, but may be used for other purposes.
 
-### __staticcall(checkpoint: i32, cellpack: i32, fuel: u64): i32
+### __staticcall(cellpack: i32, value: i32, checkpoint: i32, fuel: u64): i32
 
 Follows the same semantics as __call but does not effect any changes on state. The balance sheet returned with __staticcall may be thought of as a hypothetical result of a given internal call, were it called with __call. Unlike EVM, __staticcall does not create a context that enforces a revert on state changes; it is only true that side effects within a __staticcall context do not persist once that context returns to its caller.
 
