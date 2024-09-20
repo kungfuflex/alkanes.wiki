@@ -51,7 +51,7 @@ Loads a bytearray at the key referenced by `ptr`, accepting the first 4 bytes st
 
 ### __call(cellpack: i32, value: i32, fuel: u64): i32
 
-Executes an internal call to another alkane and transfers the balance sheet encoded at `value` in triples of AlkaneId uint128[2] + amount uint128, with cellpack as a u128[] bytearray at `cellpack`, using a maximum amount of fuel given by `fuel`. If `fuel` is exceeded the action has no side-effects and returns failure (failure is represented by an empty bytearray). Any exception raised within the internal call returns a failure response. On success, the return value has the same layout as the return value of the __execute call, defined above.
+Executes an internal call to another alkane and transfers the balance sheet encoded at `value` in triples of AlkaneId uint128[2] + amount uint128, with cellpack as a u128[] bytearray at `cellpack`, using a maximum amount of fuel given by `fuel`. If `fuel` is exceeded the action has no side-effects and returns failure (failure is represented by an empty bytearray). Any exception raised within the internal call returns a failure response. On success, the response has the same layout as the return value of the __execute call, defined above. The return value of __call will return the bytesize of the response which can be read with `__returndatacopy(ptr: i32)`.
 
 ### __delegatecall(cellpack: i32, value: i32 fuel: u64): i32
 
@@ -62,6 +62,10 @@ The `value` balance sheet passed in has no actual effect on balances, but may be
 ### __staticcall(cellpack: i32, fuel: u64): i32
 
 Follows the same semantics as __call but does not effect any changes on state. The balance sheet returned with __staticcall may be thought of as a hypothetical result of a given internal call, were it called with __call. Unlike EVM, __staticcall does not create a context that enforces a revert on state changes; it is only true that side effects within a __staticcall context do not persist once that context returns to its caller.
+
+### __returndatacopy(ptr: i32): void
+
+Writes the bytes of the return data from the last internal call (__call, __delegatecall, __staticcall) to the memory starting at `ptr`.
 
 ### __request_block(block: i32): i32
 
@@ -88,3 +92,7 @@ Writes the big-endian encoding of the u128 representing the next available seque
 ### __balance(who: i32, what: i32): i32
 
 Queries the balance held by the alkane whose 32 byte u128[2] AlkaneId is encoded at memory location `who`, of the alkane whose AlkaneId is encoded at `what`.
+
+### __fuel(ptr: i32): i32
+
+Queries the environment for available fuel as a u64. The u64 value is written to the 8 bytes following the pointer at `ptr`.
