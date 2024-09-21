@@ -91,9 +91,12 @@ It is possible to use the transaction payload enclosing the execution context to
 
 Writes the big-endian encoding of the u128 representing the next available sequence number. If a new alkane were created in a subsequent step, it would have this sequence number as part of its AlkaneId
 
-### __balance(who: i32, what: i32): i32
+### __balance(who: i32, what: i32, ptr: i32): void
 
 Queries the balance held by the alkane whose 32 byte u128[2] AlkaneId is encoded at memory location `who`, of the alkane whose AlkaneId is encoded at `what`.
+
+The 16 bytes representing the u128 balance is written to `ptr`.
+
 
 ### __fuel(ptr: i32): i32
 
