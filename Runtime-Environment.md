@@ -87,9 +87,9 @@ Writes the bytes of the binary encoding of the current transaction to the pointe
 
 It is possible to use the transaction payload enclosing the execution context to parse out the inscription envelope, for example.
 
-### __sequence(): i32
+### __sequence(output: i32): i32
 
-Writes the big-endian encoding of the u128 representing the next available sequence number. If a new alkane were created in a subsequent step, it would have this sequence number as part of its AlkaneId
+Writes the big-endian encoding of the u128 representing the next available sequence number. If a new alkane were created in a subsequent step, it would have this sequence number as part of its AlkaneId.
 
 ### __balance(who: i32, what: i32, ptr: i32): void
 
